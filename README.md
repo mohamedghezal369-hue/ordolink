@@ -26,13 +26,14 @@ docs/
 
 ## Démarrage
 
-Prérequis : Docker et Docker Compose. Depuis la racine :
+Prérequis : Docker et Docker Compose. Pour créer une configuration locale, copiez l'exemple puis démarrez depuis la racine :
 
-```sh
+```powershell
+Copy-Item .env.example .env
 docker compose up --build
 ```
 
-La gateway utilise le port hôte `8080` par défaut. Si ce port est déjà occupé, définissez `GATEWAY_PORT=8088` et `VITE_API_URL=http://localhost:8088` dans `.env`, puis reconstruisez la stack (`docker compose up --build -d`).
+Le fichier `.env.example` fournit les réglages de démonstration locaux. `.env` reste ignoré par Git. La gateway utilise le port hôte `8080` par défaut. Si ce port est déjà occupé, définissez `GATEWAY_PORT=8088` et `VITE_API_URL=http://localhost:8088` dans votre `.env`, puis reconstruisez la stack (`docker compose up --build -d`).
 
 Seuls la gateway (`8080`, ou `GATEWAY_PORT`) et le frontend (`3000`) sont publiés par défaut. Pour le débogage local avec les ports directs des services, bases et SOAP, le fichier optionnel `docker-compose.dev.yml` ajoute ces ports :
 
