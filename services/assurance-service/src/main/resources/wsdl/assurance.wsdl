@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="http://ordolink.tn/assurance/ws"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             targetNamespace="http://ordolink.tn/assurance/ws"
+             name="AssuranceService">
+  <types>
+    <xsd:schema targetNamespace="http://ordolink.tn/assurance/ws" elementFormDefault="qualified">
+      <xsd:element name="verifierCouvertureRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="numeroAssure" type="xsd:string"/>
+          <xsd:element name="ordonnanceId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="verifierCouvertureResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="couverte" type="xsd:boolean"/>
+          <xsd:element name="tauxRemboursement" type="xsd:decimal"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="calculerRemboursementRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="numeroAssure" type="xsd:string"/>
+          <xsd:element name="ordonnanceId" type="xsd:string"/>
+          <xsd:element name="montantTotal" type="xsd:decimal"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="calculerRemboursementResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="remboursementId" type="xsd:string"/>
+          <xsd:element name="montantRembourse" type="xsd:decimal"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="annulerRemboursementRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="remboursementId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="annulerRemboursementResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="annule" type="xsd:boolean"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="AssureInconnuFault"><xsd:complexType><xsd:sequence>
+        <xsd:element name="message" type="xsd:string"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="OrdonnanceNonCouverteFault"><xsd:complexType><xsd:sequence>
+        <xsd:element name="message" type="xsd:string"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </types>
+
+  <message name="VerifierCouvertureInput"><part name="parameters" element="tns:verifierCouvertureRequest"/></message>
+  <message name="VerifierCouvertureOutput"><part name="parameters" element="tns:verifierCouvertureResponse"/></message>
+  <message name="CalculerRemboursementInput"><part name="parameters" element="tns:calculerRemboursementRequest"/></message>
+  <message name="CalculerRemboursementOutput"><part name="parameters" element="tns:calculerRemboursementResponse"/></message>
+  <message name="AnnulerRemboursementInput"><part name="parameters" element="tns:annulerRemboursementRequest"/></message>
+  <message name="AnnulerRemboursementOutput"><part name="parameters" element="tns:annulerRemboursementResponse"/></message>
+  <message name="AssureInconnuFaultMessage"><part name="fault" element="tns:AssureInconnuFault"/></message>
+  <message name="OrdonnanceNonCouverteFaultMessage"><part name="fault" element="tns:OrdonnanceNonCouverteFault"/></message>
+
+  <portType name="AssurancePortType">
+    <operation name="verifierCouverture"><input message="tns:VerifierCouvertureInput"/><output message="tns:VerifierCouvertureOutput"/><fault name="AssureInconnuFault" message="tns:AssureInconnuFaultMessage"/></operation>
+    <operation name="calculerRemboursement"><input message="tns:CalculerRemboursementInput"/><output message="tns:CalculerRemboursementOutput"/><fault name="AssureInconnuFault" message="tns:AssureInconnuFaultMessage"/><fault name="OrdonnanceNonCouverteFault" message="tns:OrdonnanceNonCouverteFaultMessage"/></operation>
+    <operation name="annulerRemboursement"><input message="tns:AnnulerRemboursementInput"/><output message="tns:AnnulerRemboursementOutput"/></operation>
+  </portType>
+  <binding name="AssuranceSoapBinding" type="tns:AssurancePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="verifierCouverture"><soap:operation soapAction="verifierCouverture"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output><fault name="AssureInconnuFault"><soap:fault name="AssureInconnuFault" use="literal"/></fault></operation>
+    <operation name="calculerRemboursement"><soap:operation soapAction="calculerRemboursement"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output><fault name="AssureInconnuFault"><soap:fault name="AssureInconnuFault" use="literal"/></fault><fault name="OrdonnanceNonCouverteFault"><soap:fault name="OrdonnanceNonCouverteFault" use="literal"/></fault></operation>
+    <operation name="annulerRemboursement"><soap:operation soapAction="annulerRemboursement"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="AssuranceService">
+    <port name="AssurancePort" binding="tns:AssuranceSoapBinding"><soap:address location="http://localhost:8081/ws"/></port>
+  </service>
+</definitions>

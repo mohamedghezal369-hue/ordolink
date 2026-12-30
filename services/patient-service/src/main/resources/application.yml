@@ -1,0 +1,15 @@
+server:
+  port: 8082
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/patient_db}
+    username: ${SPRING_DATASOURCE_USERNAME:pharmacie}
+    password: ${SPRING_DATASOURCE_PASSWORD:pharmacie_local}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    default-property-inclusion: non_null
+ordolink:
+  jwt-secret: ${JWT_SECRET:ordolink-local-demo-secret-key-change-before-deployment}

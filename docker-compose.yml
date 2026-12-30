@@ -1,0 +1,231 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  patient-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: patient_db
+      POSTGRES_USER: pharmacie
+      POSTGRES_PASSWORD: pharmacie_local
+    volumes:
+      - patient-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacie -d patient_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  patient-service:
+    build: ./services/patient-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://patient-db:5432/patient_db
+      SPRING_DATASOURCE_USERNAME: pharmacie
+      SPRING_DATASOURCE_PASSWORD: pharmacie_local
+      JWT_SECRET: ${JWT_SECRET:-ordolink-local-demo-secret-key-change-before-deployment}
+    depends_on:
+      patient-db:
+        condition: service_healthy
+
+  medicament-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: medicament_db
+      POSTGRES_USER: pharmacie
+      POSTGRES_PASSWORD: pharmacie_local
+    volumes:
+      - medicament-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacie -d medicament_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  medicament-service:
+    build: ./services/medicament-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://medicament-db:5432/medicament_db
+      SPRING_DATASOURCE_USERNAME: pharmacie
+      SPRING_DATASOURCE_PASSWORD: pharmacie_local
+      JWT_SECRET: ${JWT_SECRET:-ordolink-local-demo-secret-key-change-before-deployment}
+    depends_on:
+      medicament-db:
+        condition: service_healthy
+
+  ordonnance-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ordonnance_db
+      POSTGRES_USER: pharmacie
+      POSTGRES_PASSWORD: pharmacie_local
+    volumes:
+      - ordonnance-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacie -d ordonnance_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ordonnance-service:
+    build: ./services/ordonnance-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ordonnance-db:5432/ordonnance_db
+      SPRING_DATASOURCE_USERNAME: pharmacie
+      SPRING_DATASOURCE_PASSWORD: pharmacie_local
+      JWT_SECRET: ${JWT_SECRET:-ordolink-local-demo-secret-key-change-before-deployment}
+      MEDICAMENT_SERVICE_URL: http://medicament-service:8083
+    depends_on:
+      ordonnance-db:
+        condition: service_healthy
+      medicament-service:
+        condition: service_started
+
+  stock-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: stock_db
+      POSTGRES_USER: pharmacie
+      POSTGRES_PASSWORD: pharmacie_local
+    volumes:
+      - stock-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacie -d stock_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  stock-service:
+    build: ./services/stock-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://stock-db:5432/stock_db
+      SPRING_DATASOURCE_USERNAME: pharmacie
+      SPRING_DATASOURCE_PASSWORD: pharmacie_local
+    depends_on:
+      stock-db:
+        condition: service_healthy
+
+  assurance-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: assurance_db
+      POSTGRES_USER: pharmacie
+      POSTGRES_PASSWORD: pharmacie_local
+    volumes:
+      - assurance-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacie -d assurance_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  assurance-service:
+    build: ./services/assurance-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://assurance-db:5432/assurance_db
+      SPRING_DATASOURCE_USERNAME: pharmacie
+      SPRING_DATASOURCE_PASSWORD: pharmacie_local
+    depends_on:
+      assurance-db:
+        condition: service_healthy
+
+  delivrance-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: delivrance_db
+      POSTGRES_USER: pharmacie
+      POSTGRES_PASSWORD: pharmacie_local
+    volumes:
+      - delivrance-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacie -d delivrance_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  delivrance-service:
+    build: ./services/delivrance-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://delivrance-db:5432/delivrance_db
+      SPRING_DATASOURCE_USERNAME: pharmacie
+      SPRING_DATASOURCE_PASSWORD: pharmacie_local
+      ORDONNANCE_SERVICE_URL: http://ordonnance-service:8085
+      PATIENT_SERVICE_URL: http://patient-service:8082
+      MEDICAMENT_SERVICE_URL: http://medicament-service:8083
+      STOCK_SERVICE_URL: http://stock-service:8084
+      ASSURANCE_SERVICE_URL: http://assurance-service:8081/ws
+      JWT_SECRET: ${JWT_SECRET:-ordolink-local-demo-secret-key-change-before-deployment}
+      SAGA_FAIL_AT: ${SAGA_FAIL_AT:-}
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      delivrance-db:
+        condition: service_healthy
+      ordonnance-service:
+        condition: service_started
+      patient-service:
+        condition: service_started
+      medicament-service:
+        condition: service_started
+      stock-service:
+        condition: service_started
+      assurance-service:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    build: ./services/notification-service
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./services/api-gateway
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-ordolink-local-demo-secret-key-change-before-deployment}
+      PATIENT_SERVICE_URL: http://patient-service:8082
+      MEDICAMENT_SERVICE_URL: http://medicament-service:8083
+      ORDONNANCE_SERVICE_URL: http://ordonnance-service:8085
+      STOCK_SERVICE_URL: http://stock-service:8084
+      DELIVRANCE_SERVICE_URL: http://delivrance-service:8086
+      NOTIFICATION_SERVICE_URL: http://notification-service:8087
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      patient-service:
+        condition: service_started
+      medicament-service:
+        condition: service_started
+      ordonnance-service:
+        condition: service_started
+      stock-service:
+        condition: service_started
+      delivrance-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    ports:
+      - "3000:80"
+    depends_on:
+      api-gateway:
+        condition: service_started
+
+volumes:
+  patient-data:
+  medicament-data:
+  ordonnance-data:
+  stock-data:
+  assurance-data:
+  delivrance-data:

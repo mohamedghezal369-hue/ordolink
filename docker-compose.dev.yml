@@ -1,0 +1,57 @@
+services:
+  rabbitmq:
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  patient-db:
+    ports:
+      - "5433:5432"
+
+  patient-service:
+    ports:
+      - "8082:8082"
+
+  medicament-db:
+    ports:
+      - "5434:5432"
+
+  medicament-service:
+    ports:
+      - "8083:8083"
+
+  ordonnance-db:
+    ports:
+      - "5435:5432"
+
+  ordonnance-service:
+    ports:
+      - "8085:8085"
+
+  stock-db:
+    ports:
+      - "5436:5432"
+
+  stock-service:
+    ports:
+      - "8084:8084"
+
+  assurance-db:
+    ports:
+      - "5437:5432"
+
+  assurance-service:
+    ports:
+      - "8081:8081"
+
+  delivrance-db:
+    ports:
+      - "5438:5432"
+
+  delivrance-service:
+    ports:
+      - "8086:8086"
+
+  notification-service:
+    ports:
+      - "8087:8087"

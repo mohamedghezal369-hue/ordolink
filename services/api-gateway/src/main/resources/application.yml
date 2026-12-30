@@ -1,0 +1,34 @@
+server:
+  port: 8080
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: patient-service
+          uri: ${PATIENT_SERVICE_URL:http://localhost:8082}
+          predicates: ["Path=/api/v1/auth/**,/api/v1/patients/**"]
+        - id: medicament-service
+          uri: ${MEDICAMENT_SERVICE_URL:http://localhost:8083}
+          predicates: [Path=/api/v1/medicaments/**]
+        - id: ordonnance-service
+          uri: ${ORDONNANCE_SERVICE_URL:http://localhost:8085}
+          predicates: [Path=/api/v1/ordonnances/**]
+        - id: stock-service
+          uri: ${STOCK_SERVICE_URL:http://localhost:8084}
+          predicates: [Path=/api/v1/stock/**]
+        - id: delivrance-service
+          uri: ${DELIVRANCE_SERVICE_URL:http://localhost:8086}
+          predicates: [Path=/api/v1/delivrances/**]
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
+          predicates: [Path=/api/v1/notifications/**]
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+            allowedHeaders: [Authorization, Content-Type, Accept]
+            exposedHeaders: [Location]
+            allowCredentials: false
+ordolink:
+  jwt-secret: ${JWT_SECRET:ordolink-local-demo-secret-key-change-before-deployment}

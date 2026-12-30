@@ -1,0 +1,21 @@
+server:
+  port: 8086
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5438/delivrance_db}
+    username: ${SPRING_DATASOURCE_USERNAME:pharmacie}
+    password: ${SPRING_DATASOURCE_PASSWORD:pharmacie_local}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+ordolink:
+  ordonnances-url: ${ORDONNANCE_SERVICE_URL:http://localhost:8085}
+  patients-url: ${PATIENT_SERVICE_URL:http://localhost:8082}
+  medicaments-url: ${MEDICAMENT_SERVICE_URL:http://localhost:8083}
+  stock-url: ${STOCK_SERVICE_URL:http://localhost:8084}
+  assurance-url: ${ASSURANCE_SERVICE_URL:http://localhost:8081/ws}
+  saga:
+    fail-at: ${SAGA_FAIL_AT:}

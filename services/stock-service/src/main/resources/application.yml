@@ -1,0 +1,11 @@
+server:
+  port: 8084
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5436/stock_db}
+    username: ${SPRING_DATASOURCE_USERNAME:pharmacie}
+    password: ${SPRING_DATASOURCE_PASSWORD:pharmacie_local}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false

@@ -1,0 +1,59 @@
+@startuml
+autonumber
+actor Pharmacien
+participant "API Gateway" as Gateway
+participant "delivrance-service" as Delivery
+participant "ordonnance-service" as Rx
+participant "medicament-service" as Med
+participant "stock-service" as Stock
+participant "patient-service" as Patient
+participant "assurance-service (SOAP)" as Insurance
+queue RabbitMQ
+participant "notification-service" as Notification
+
+Pharmacien -> Gateway: POST /api/v1/delivrances
+Gateway -> Delivery: JWT validé + demande
+Delivery -> Rx: GET ordonnance
+Rx --> Delivery: ACTIVE, lignes, patientId
+Delivery -> Delivery: persister EN_ATTENTE
+loop chaque ligne
+  Delivery -> Med: GET médicament et prix
+  Med --> Delivery: prix
+  Delivery -> Stock: POST réservation
+  Stock --> Delivery: reservationId
+end
+Delivery -> Patient: GET patient
+Patient --> Delivery: numeroAssure
+Delivery -> Insurance: verifierCouverture (SOAP)
+Insurance --> Delivery: couverte, taux
+Delivery -> Insurance: calculerRemboursement (SOAP)
+Insurance --> Delivery: remboursementId, montantRembourse
+loop chaque réservation
+  Delivery -> Stock: POST confirm
+  Stock --> Delivery: CONFIRMED
+end
+Delivery -> Rx: POST /{id}/deliver (3 essais max.)
+Rx --> Delivery: DELIVREE
+Delivery -> Delivery: persister CONFIRMEE
+Delivery -> RabbitMQ: DelivranceConfirmee
+RabbitMQ -> Notification: file durable
+Notification -> Notification: email/SMS simulé + mémoire
+Delivery --> Gateway: CONFIRMEE
+Gateway --> Pharmacien: réponse
+
+alt STOCK échoue
+  Delivery -> Stock: release réservations déjà créées
+  Delivery -> Delivery: ANNULEE
+else ASSURANCE échoue
+  Delivery -> Stock: release toutes les réservations
+  Delivery -> Delivery: ANNULEE
+else CONFIRM échoue
+  Delivery -> Insurance: annulerRemboursement
+  Delivery -> Stock: release / compenser confirmations
+  Delivery -> Delivery: ANNULEE
+else ORDONNANCE échoue après 3 essais
+  Delivery -> Insurance: annulerRemboursement
+  Delivery -> Stock: compenser les confirmations
+  Delivery -> Delivery: A_TRAITER_MANUELLEMENT + warning
+end
+@enduml

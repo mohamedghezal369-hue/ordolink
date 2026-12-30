@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+actor "Navigateur React" as client
+rectangle "API Gateway" as gateway
+rectangle "frontend :3000" as frontend
+database "patient_db" as patientdb
+database "medicament_db" as medicamentdb
+database "ordonnance_db" as ordonnancedb
+database "stock_db" as stockdb
+database "assurance_db" as assurancedb
+database "delivrance_db" as delivrancedb
+queue "RabbitMQ" as rabbit
+rectangle "notification-service" as notification
+
+client --> frontend
+frontend --> gateway : REST / JWT
+gateway --> "patient-service"
+gateway --> "medicament-service"
+gateway --> "ordonnance-service"
+gateway --> "stock-service"
+gateway --> "delivrance-service"
+"patient-service" --> patientdb
+"medicament-service" --> medicamentdb
+"ordonnance-service" --> ordonnancedb
+"stock-service" --> stockdb
+"delivrance-service" --> delivrancedb
+"delivrance-service" --> "stock-service" : HTTP/JSON
+"delivrance-service" --> "ordonnance-service" : HTTP/JSON
+"delivrance-service" --> "assurance-service" : SOAP
+"assurance-service" --> assurancedb
+"delivrance-service" --> rabbit : DelivranceConfirmee
+rabbit --> notification
+gateway --> notification : GET notifications
+@enduml
